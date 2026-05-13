@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book — Old Dog Barbershop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* ═══════════════════════════════════════════
+   RESET + ROOT
+═══════════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg:   #0a0a0a;
+  --bg2:  #111111;
+  --bg3:  #171717;
+  --bg4:  #1e1e1e;
+  --text: #f0ece4;
+  --muted:#7a7570;
+  --dim:  #2a2a2a;
+  --red:  #CC2200;
+  --red2: #e02800;
+}
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* film grain */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+  opacity: .03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: grain .1s steps(1) infinite;
+}
+@keyframes grain {
+  0%   { background-position:   0px   0px; }
+  10%  { background-position: -42px -18px; }
+  20%  { background-position:  22px -43px; }
+  30%  { background-position: -63px  22px; }
+  40%  { background-position:  42px  58px; }
+  50%  { background-position: -22px -58px; }
+  60%  { background-position:  63px  40px; }
+  70%  { background-position: -42px  63px; }
+  80%  { background-position:  22px -22px; }
+  90%  { background-position: -63px -42px; }
+  100% { background-position:  42px   0px; }
+}
+
+/* ═══════════════════════════════════════════
+   SHARED
+═══════════════════════════════════════════ */
+.container { max-width: 1080px; margin: 0 auto; }
+
+.btn {
+  display: inline-block;
+  padding: .7rem 1.8rem;
+  background: var(--red);
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 0;
+  border: none;
+  cursor: pointer;
+  transition: background .2s, transform .15s;
+}
+.btn:hover { background: var(--red2); transform: translateY(-2px); }
+.btn--lg   { padding: 1.05rem 2.8rem; font-size: .82rem; letter-spacing: .2em; }
+.btn--full { width: 100%; text-align: center; display: block; }
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+#nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 600;
+  padding: 1rem 1.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background .4s, border-color .4s;
+  border-bottom: 1px solid transparent;
+  background: rgba(10,10,10,.97);
+  border-bottom-color: var(--red);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.nav-logo { display: inline-flex; align-items: center; text-decoration: none; }
+.nav-links {
+  display: none;
+  align-items: center;
+  gap: 2rem;
+}
+.nav-links a {
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-decoration: none;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--red); }
+.nav-links .btn { margin-left: .5rem; }
+
+.hamburger {
+  background: none; border: none; cursor: pointer;
+  padding: .3rem; display: flex; flex-direction: column; gap: 5px; z-index: 700;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--text);
+  transition: transform .3s, opacity .3s, width .3s;
+  transform-origin: center;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; width: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mobile-overlay {
+  position: fixed; inset: 0; z-index: 550;
+  background: rgba(5,5,5,.98);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2rem;
+  opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+.mobile-overlay.open { opacity: 1; pointer-events: all; }
+.mobile-overlay a {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 2.8rem; letter-spacing: .1em;
+  color: var(--text); text-decoration: none; transition: color .2s;
+}
+.mobile-overlay a:hover { color: var(--red); }
+.mobile-overlay .btn {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem; letter-spacing: .12em;
+  padding: .7rem 2.4rem; margin-top: .5rem;
+}
+
+@media (min-width: 860px) {
+  .nav-links { display: flex; }
+  .hamburger { display: none; }
+}
+@media (min-width: 900px) {
+  #nav { padding: 1.4rem 3.5rem; }
+}
+
+/* ═══════════════════════════════════════════
+   BOOKING HERO
+═══════════════════════════════════════════ */
+#booking-hero {
+  padding: 10rem 2rem 4.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+#booking-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 100%,
+    rgba(204,34,0,.12) 0%, transparent 65%);
+  pointer-events: none;
+}
+.bh-overline {
+  font-size: .63rem;
+  font-weight: 700;
+  letter-spacing: .4em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: .9rem;
+  display: block;
+}
+.bh-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3.5rem, 12vw, 8rem);
+  line-height: .9;
+  letter-spacing: .04em;
+  margin-bottom: 1rem;
+}
+.bh-sub {
+  font-size: .9rem;
+  color: var(--muted);
+  letter-spacing: .08em;
+}
+
+/* ═══════════════════════════════════════════
+   PROGRESS INDICATOR
+═══════════════════════════════════════════ */
+#booking-form {
+  padding: 0 2rem 7rem;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 4rem;
+  flex-wrap: wrap;
+}
+.prog-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  position: relative;
+}
+.prog-num {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--dim);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: .05em;
+  color: var(--muted);
+  background: var(--bg2);
+  transition: border-color .3s, background .3s, color .3s;
+  position: relative;
+  z-index: 1;
+}
+.prog-label {
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color .3s;
+  text-align: center;
+}
+.prog-step.active .prog-num {
+  border-color: var(--red);
+  background: var(--red);
+  color: #fff;
+}
+.prog-step.active .prog-label  { color: var(--text); }
+.prog-step.done   .prog-num {
+  border-color: var(--red);
+  background: transparent;
+  color: var(--red);
+}
+.prog-step.done   .prog-label  { color: var(--muted); }
+
+.prog-line {
+  width: clamp(3rem, 8vw, 6rem);
+  height: 1px;
+  background: var(--dim);
+  margin-bottom: 1.5rem;
+  flex-shrink: 0;
+  transition: background .3s;
+}
+.prog-line.done { background: var(--red); }
+
+/* ═══════════════════════════════════════════
+   STEP PANELS
+═══════════════════════════════════════════ */
+.step-panel {
+  display: none;
+  animation: panelIn .4s cubic-bezier(.22,1,.36,1) both;
+}
+.step-panel.active { display: block; }
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.step-heading {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  letter-spacing: .05em;
+  margin-bottom: 2rem;
+  line-height: 1;
+}
+.step-sub {
+  font-size: .8rem;
+  color: var(--muted);
+  letter-spacing: .08em;
+  margin-bottom: 2.5rem;
+  margin-top: -.5rem;
+}
+
+/* ─── STEP 1: SERVICE CARDS ─── */
+.svc-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .75rem;
+}
+@media (min-width: 560px) { .svc-cards { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 860px) { .svc-cards { grid-template-columns: repeat(4, 1fr); } }
+
+.svc-card {
+  background: var(--bg2);
+  border: 1px solid #1e1e1e;
+  padding: 1.4rem 1rem;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .2s;
+  text-align: center;
+}
+.svc-card:hover {
+  border-color: #333;
+  background: var(--bg3);
+  transform: translateY(-2px);
+}
+.svc-card.selected {
+  border-color: var(--red);
+  background: rgba(204,34,0,.08);
+}
+.svc-card-name {
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: .5rem;
+  line-height: 1.3;
+}
+.svc-card-price {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: .05em;
+  color: var(--muted);
+  transition: color .2s;
+}
+.svc-card.selected .svc-card-price { color: var(--red); }
+.svc-card-price.free-tag {
+  color: var(--red);
+  font-size: 1rem;
+  letter-spacing: .1em;
+}
+
+/* ─── STEP 2: BARBER CARDS ─── */
+.barber-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .75rem;
+}
+@media (min-width: 560px) { .barber-cards { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 860px) { .barber-cards { grid-template-columns: repeat(5, 1fr); } }
+
+.bk-barber {
+  background: var(--bg2);
+  border: 1px solid #1e1e1e;
+  padding: 2rem 1rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .25s, transform .25s, box-shadow .25s;
+}
+.bk-barber:hover {
+  border-color: #333;
+  transform: translateY(-3px);
+}
+.bk-barber.selected {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red);
+}
+.bk-avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--bg3);
+  border: 1.5px solid #2a2a2a;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1rem;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.9rem;
+  color: var(--red);
+  transition: background .25s, color .25s, border-color .25s;
+}
+.bk-barber.selected .bk-avatar,
+.bk-barber:hover    .bk-avatar {
+  background: var(--red); color: #fff; border-color: var(--red);
+}
+.bk-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem; letter-spacing: .06em; line-height: 1; margin-bottom: .3rem;
+}
+.bk-role {
+  font-size: .58rem; font-weight: 700;
+  letter-spacing: .3em; text-transform: uppercase; color: var(--muted);
+}
+
+/* ─── STEP 3: CALENDAR ─── */
+.calendar-scroll { overflow-x: auto; }
+
+.cal-grid {
+  min-width: 600px;
+  display: grid;
+  grid-template-columns: 70px repeat(6, 1fr);
+  gap: 1px;
+  background: #1a1a1a;
+  border: 1px solid #1a1a1a;
+}
+
+.cal-header {
+  background: var(--bg3);
+  padding: .6rem .4rem;
+  text-align: center;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cal-header.day { color: var(--text); }
+.cal-header.closed-day { color: var(--dim); }
+
+.cal-time {
+  background: var(--bg2);
+  padding: .55rem .4rem;
+  text-align: right;
+  font-size: .7rem;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: .04em;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: .8rem;
+}
+
+.cal-slot {
+  background: var(--bg2);
+  padding: .4rem;
+  text-align: center;
+  font-size: .68rem;
+  font-weight: 500;
+  color: #666;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  letter-spacing: .03em;
+  min-height: 36px;
+  display: flex; align-items: center; justify-content: center;
+}
+.cal-slot:hover:not(.booked):not(.closed-slot) {
+  background: rgba(204,34,0,.12);
+  color: var(--text);
+}
+.cal-slot.selected {
+  background: var(--red);
+  color: #fff;
+}
+.cal-slot.booked {
+  background: var(--bg3);
+  color: #2e2e2e;
+  cursor: not-allowed;
+  font-size: .58rem;
+  letter-spacing: .05em;
+}
+.cal-slot.closed-slot {
+  background: var(--bg3);
+  color: transparent;
+  cursor: default;
+}
+
+.confirm-btn-wrap {
+  margin-top: 2.5rem;
+  text-align: center;
+}
+
+/* ─── BACK BUTTON ─── */
+.back-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: 0;
+  margin-bottom: 2.5rem;
+  transition: color .2s;
+}
+.back-btn:hover { color: var(--text); }
+
+/* ═══════════════════════════════════════════
+   CONFIRMATION MODAL
+═══════════════════════════════════════════ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  background: rgba(5,5,5,.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.modal-backdrop.open { opacity: 1; pointer-events: all; }
+
+.modal-box {
+  background: var(--bg2);
+  border: 1px solid #2a2a2a;
+  padding: 3.5rem 3rem;
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+  transform: scale(.92);
+  transition: transform .35s cubic-bezier(.22,1,.36,1);
+}
+.modal-backdrop.open .modal-box { transform: scale(1); }
+
+.modal-check {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--red);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.75rem;
+}
+.modal-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2rem, 7vw, 2.8rem);
+  letter-spacing: .05em;
+  line-height: 1.05;
+  margin-bottom: 1rem;
+}
+.modal-detail {
+  font-size: .82rem;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: .35rem;
+}
+.modal-detail span { color: var(--text); font-weight: 600; }
+.modal-divider {
+  width: 40px; height: 1px;
+  background: var(--red);
+  margin: 1.5rem auto;
+}
+.modal-close {
+  background: none;
+  border: 1px solid #2a2a2a;
+  color: var(--muted);
+  font-family: 'Inter', sans-serif;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  padding: .6rem 1.4rem;
+  cursor: pointer;
+  margin-top: 1.75rem;
+  transition: border-color .2s, color .2s;
+}
+.modal-close:hover { border-color: var(--text); color: var(--text); }
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer {
+  background: #060606;
+  border-top: 1px solid #181818;
+  padding: 3.5rem 2rem;
+  text-align: center;
+}
+.footer-addr {
+  font-size: .73rem; letter-spacing: .12em;
+  color: var(--muted); margin: .65rem 0 1.4rem;
+}
+.footer-copy {
+  margin-top: 1.5rem; font-size: .6rem;
+  letter-spacing: .1em; color: #2d2d2d; text-transform: uppercase;
+}
+
+@media (min-width: 900px) {
+  #booking-form { padding: 0 3.5rem 9rem; }
+  footer { padding: 4.5rem 3.5rem; }
+}
+  </style>
+</head>
+<body>
+
+<!-- ─── MOBILE OVERLAY ────────────────────────── -->
+<div class="mobile-overlay" id="mobileOverlay">
+  <a href="index.html#hero"      onclick="closeMenu()">Home</a>
+  <a href="index.html#services"  onclick="closeMenu()">Services</a>
+  <a href="index.html#team"      onclick="closeMenu()">Team</a>
+  <a href="index.html#reviews"   onclick="closeMenu()">Reviews</a>
+  <a href="booking.html"         class="btn">Book Now</a>
+</div>
+
+<!-- ─── NAV ──────────────────────────────────── -->
+<nav id="nav">
+  <a href="index.html" class="nav-logo" aria-label="Old Dog Barbershop">
+    <svg width="54" height="42" viewBox="0 0 54 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="54" height="42" fill="#CC2200"/>
+      <rect x="4"   y="5"  width="13" height="16" fill="white"/>
+      <rect x="6.5" y="7.5" width="8"  height="11" fill="#CC2200"/>
+      <rect x="19"  y="5"  width="13" height="16" fill="white"/>
+      <rect x="22"  y="7.5" width="8"  height="11" fill="#CC2200"/>
+      <rect x="30"  y="5"  width="2"   height="16" fill="white"/>
+      <rect x="34"  y="5"  width="13" height="16" fill="white"/>
+      <rect x="37"  y="6.5" width="8"  height="5"  fill="#CC2200"/>
+      <rect x="37"  y="14" width="8"  height="5"  fill="#CC2200"/>
+      <rect x="4"   y="24" width="46" height="1"  fill="rgba(255,255,255,.2)"/>
+      <text x="27" y="35" text-anchor="middle" font-family="'Inter',sans-serif"
+            font-size="5.5" font-weight="700" fill="rgba(255,255,255,.65)"
+            letter-spacing="1.8">BARBERSHOP</text>
+    </svg>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="index.html#services">Services</a>
+    <a href="index.html#team">Team</a>
+    <a href="index.html#reviews">Reviews</a>
+    <a href="booking.html" class="btn">Book Now</a>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ─── BOOKING HERO ─────────────────────────── -->
+<div id="booking-hero">
+  <span class="bh-overline">Old Dog Barbershop</span>
+  <h1 class="bh-title">BOOK YOUR VISIT</h1>
+  <p class="bh-sub">Reserve your seat at the chair.</p>
+</div>
+
+<!-- ─── BOOKING FORM ─────────────────────────── -->
+<section id="booking-form">
+  <div class="container">
+
+    <!-- Progress bar -->
+    <div class="progress" id="progress">
+      <div class="prog-step active" id="ps1">
+        <div class="prog-num">1</div>
+        <div class="prog-label">Select Service</div>
+      </div>
+      <div class="prog-line" id="pl1"></div>
+      <div class="prog-step" id="ps2">
+        <div class="prog-num">2</div>
+        <div class="prog-label">Choose Barber</div>
+      </div>
+      <div class="prog-line" id="pl2"></div>
+      <div class="prog-step" id="ps3">
+        <div class="prog-num">3</div>
+        <div class="prog-label">Pick a Time</div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 1: SERVICES ══ -->
+    <div class="step-panel active" id="step1">
+      <h2 class="step-heading">SELECT A SERVICE</h2>
+      <p class="step-sub">Choose what you're coming in for.</p>
+      <div class="svc-cards">
+        <div class="svc-card" data-svc="Haircut"                  onclick="selectService(this)"><div class="svc-card-name">Haircut</div><div class="svc-card-price">$45</div></div>
+        <div class="svc-card" data-svc="Beard Trim"               onclick="selectService(this)"><div class="svc-card-name">Beard Trim</div><div class="svc-card-price">$30</div></div>
+        <div class="svc-card" data-svc="Haircut + Beard Trim"     onclick="selectService(this)"><div class="svc-card-name">Haircut + Beard Trim</div><div class="svc-card-price">$65</div></div>
+        <div class="svc-card" data-svc="Transformation Haircut"   onclick="selectService(this)"><div class="svc-card-name">Transformation Haircut</div><div class="svc-card-price">$45</div></div>
+        <div class="svc-card" data-svc="Flattop"                  onclick="selectService(this)"><div class="svc-card-name">Flattop</div><div class="svc-card-price">$45</div></div>
+        <div class="svc-card" data-svc="Straight Razor Head Shave" onclick="selectService(this)"><div class="svc-card-name">Straight Razor Head Shave</div><div class="svc-card-price">$45</div></div>
+        <div class="svc-card" data-svc="Headshave + Beard Trim"   onclick="selectService(this)"><div class="svc-card-name">Headshave + Beard Trim</div><div class="svc-card-price">$65</div></div>
+        <div class="svc-card" data-svc="Straight Razor Face Shave" onclick="selectService(this)"><div class="svc-card-name">Straight Razor Face Shave</div><div class="svc-card-price">$50</div></div>
+        <div class="svc-card" data-svc="Haircut + Shave"          onclick="selectService(this)"><div class="svc-card-name">Haircut + Shave</div><div class="svc-card-price">$95</div></div>
+        <div class="svc-card" data-svc="Flattop Mullet"           onclick="selectService(this)"><div class="svc-card-name">Flattop Mullet</div><div class="svc-card-price free-tag">ALWAYS FREE</div></div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 2: BARBERS ══ -->
+    <div class="step-panel" id="step2">
+      <button class="back-btn" onclick="goTo(1)">
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M5 1L1 5L5 9M1 5H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back
+      </button>
+      <h2 class="step-heading">CHOOSE YOUR BARBER</h2>
+      <p class="step-sub">Pick who you want in the chair.</p>
+      <div class="barber-cards">
+        <div class="bk-barber" data-barber="Greg"    onclick="selectBarber(this)"><div class="bk-avatar">G</div><div class="bk-name">Greg</div><div class="bk-role">Barber</div></div>
+        <div class="bk-barber" data-barber="Dan"     onclick="selectBarber(this)"><div class="bk-avatar">D</div><div class="bk-name">Dan</div><div class="bk-role">Barber</div></div>
+        <div class="bk-barber" data-barber="Colette" onclick="selectBarber(this)"><div class="bk-avatar">C</div><div class="bk-name">Colette</div><div class="bk-role">Barber</div></div>
+        <div class="bk-barber" data-barber="Zac"     onclick="selectBarber(this)"><div class="bk-avatar">Z</div><div class="bk-name">Zac</div><div class="bk-role">Barber</div></div>
+        <div class="bk-barber" data-barber="Taylor"  onclick="selectBarber(this)"><div class="bk-avatar">T</div><div class="bk-name">Taylor</div><div class="bk-role">Barber</div></div>
+      </div>
+    </div>
+
+    <!-- ══ STEP 3: CALENDAR ══ -->
+    <div class="step-panel" id="step3">
+      <button class="back-btn" onclick="goTo(2)">
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="M5 1L1 5L5 9M1 5H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back
+      </button>
+      <h2 class="step-heading">PICK A TIME</h2>
+      <p class="step-sub">Select an available slot. Greyed out slots are booked.</p>
+
+      <div class="calendar-scroll">
+        <div class="cal-grid" id="calGrid">
+          <!-- built by JS -->
+        </div>
+      </div>
+
+      <div class="confirm-btn-wrap">
+        <button class="btn btn--lg" id="confirmBtn" onclick="openModal()" style="opacity:.4;pointer-events:none;">
+          Confirm Booking
+        </button>
+        <p style="margin-top:.9rem;font-size:.65rem;color:var(--muted);letter-spacing:.1em;">SELECT A TIME SLOT TO CONTINUE</p>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+</section>
+
+<!-- ─── CONFIRMATION MODAL ───────────────────── -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-check">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <path d="M5 14L11 20L23 8" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2 class="modal-title">YOUR APPOINTMENT<br>IS CONFIRMED</h2>
+    <div class="modal-divider"></div>
+    <p class="modal-detail">Service: <span id="mSvc">—</span></p>
+    <p class="modal-detail">Barber: <span id="mBarber">—</span></p>
+    <p class="modal-detail">Time: <span id="mTime">—</span></p>
+    <p style="font-size:.72rem;color:var(--muted);margin-top:1.25rem;line-height:1.7;">
+      2151 West Division Street, Chicago, IL 60622<br>
+      <a href="tel:+17736612381" style="color:var(--muted);text-decoration:none;">(773) 661-2381</a>
+    </p>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<!-- ─── FOOTER ────────────────────────────────── -->
+<footer>
+  <a href="index.html" style="display:inline-block;margin-bottom:.8rem;">
+    <svg width="54" height="42" viewBox="0 0 54 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="54" height="42" fill="#CC2200"/>
+      <rect x="4"   y="5"  width="13" height="16" fill="white"/>
+      <rect x="6.5" y="7.5" width="8"  height="11" fill="#CC2200"/>
+      <rect x="19"  y="5"  width="13" height="16" fill="white"/>
+      <rect x="22"  y="7.5" width="8"  height="11" fill="#CC2200"/>
+      <rect x="30"  y="5"  width="2"   height="16" fill="white"/>
+      <rect x="34"  y="5"  width="13" height="16" fill="white"/>
+      <rect x="37"  y="6.5" width="8"  height="5"  fill="#CC2200"/>
+      <rect x="37"  y="14" width="8"  height="5"  fill="#CC2200"/>
+      <rect x="4"   y="24" width="46" height="1"  fill="rgba(255,255,255,.2)"/>
+      <text x="27" y="35" text-anchor="middle" font-family="'Inter',sans-serif"
+            font-size="5.5" font-weight="700" fill="rgba(255,255,255,.65)"
+            letter-spacing="1.8">BARBERSHOP</text>
+    </svg>
+  </a>
+  <div class="footer-addr">2151 W. Division St. &nbsp;·&nbsp; Chicago, IL</div>
+  <a href="booking.html" class="btn">Book Now</a>
+  <p class="footer-copy">&copy; Old Dog Barbershop. All rights reserved.</p>
+</footer>
+
+<script>
+/* ── state ── */
+const state = { svc: null, barber: null, time: null, day: null };
+
+/* ── hamburger ── */
+const burger  = document.getElementById('hamburger');
+const overlay = document.getElementById('mobileOverlay');
+burger.addEventListener('click', () => {
+  const open = overlay.classList.toggle('open');
+  burger.classList.toggle('open', open);
+  burger.setAttribute('aria-expanded', String(open));
+  document.body.style.overflow = open ? 'hidden' : '';
+});
+function closeMenu() {
+  overlay.classList.remove('open');
+  burger.classList.remove('open');
+  burger.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+overlay.addEventListener('click', e => { if (e.target === overlay) closeMenu(); });
+
+/* ── step navigation ── */
+function goTo(step) {
+  document.querySelectorAll('.step-panel').forEach((p,i) => {
+    p.classList.toggle('active', i + 1 === step);
+  });
+  // progress steps
+  ['ps1','ps2','ps3'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+    if (i + 1 === step)  el.classList.add('active');
+    if (i + 1 <  step)   el.classList.add('done');
+  });
+  // progress lines
+  document.getElementById('pl1').classList.toggle('done', step > 1);
+  document.getElementById('pl2').classList.toggle('done', step > 2);
+  window.scrollTo({ top: document.getElementById('booking-form').offsetTop - 80, behavior: 'smooth' });
+}
+
+/* ── step 1: select service ── */
+function selectService(el) {
+  document.querySelectorAll('.svc-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.svc = el.dataset.svc;
+  setTimeout(() => goTo(2), 260);
+}
+
+/* ── step 2: select barber ── */
+function selectBarber(el) {
+  document.querySelectorAll('.bk-barber').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.barber = el.dataset.barber;
+  setTimeout(() => goTo(3), 260);
+}
+
+/* ── step 3: build calendar ── */
+const DAYS  = ['MON','TUE','WED','THU','FRI','SAT'];
+const CLOSED = new Set([0]); // index 0 = MON closed (Sun/Mon closed per hours; Mon=index 0)
+// Actually shop is closed Sun+Mon. Grid shows Mon-Sat. Mon is closed.
+const CLOSED_DAYS = new Set([0]); // Mon column index
+
+// times 10:00 to 18:00 in 30min steps
+const TIMES = [];
+for (let h = 10; h <= 18; h++) {
+  for (let m = 0; m < 60; m += 30) {
+    if (h === 18 && m > 0) break;
+    const hh   = h % 12 || 12;
+    const ampm = h < 12 ? 'AM' : 'PM';
+    const mm   = m === 0 ? '00' : '30';
+    TIMES.push(`${hh}:${mm} ${ampm}`);
+  }
+}
+
+// randomly pre-book some slots
+const BOOKED = new Set([
+  '1-0','3-2','4-3','0-5','2-7','5-1','1-4','3-6','4-9','2-3','0-8','5-12','1-11',
+  '3-0','2-14','4-7','0-2','5-5','1-8','3-11','2-1','4-13','0-10','5-3'
+]);
+
+function buildCalendar() {
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  // header row
+  const blank = document.createElement('div');
+  blank.className = 'cal-header';
+  grid.appendChild(blank);
+
+  DAYS.forEach((d, di) => {
+    const h = document.createElement('div');
+    h.className = 'cal-header day' + (CLOSED_DAYS.has(di) ? ' closed-day' : '');
+    h.textContent = CLOSED_DAYS.has(di) ? d + ' ✕' : d;
+    grid.appendChild(h);
+  });
+
+  // time rows
+  TIMES.forEach((t, ti) => {
+    const tl = document.createElement('div');
+    tl.className = 'cal-time';
+    tl.textContent = t;
+    grid.appendChild(tl);
+
+    DAYS.forEach((d, di) => {
+      const cell = document.createElement('div');
+      const key  = `${di}-${ti}`;
+      if (CLOSED_DAYS.has(di)) {
+        cell.className = 'cal-slot closed-slot';
+      } else if (BOOKED.has(key)) {
+        cell.className = 'cal-slot booked';
+        cell.textContent = 'BOOKED';
+      } else {
+        cell.className = 'cal-slot';
+        cell.textContent = t;
+        cell.dataset.time = t;
+        cell.dataset.day  = d;
+        cell.addEventListener('click', () => selectSlot(cell, d, t));
+      }
+      grid.appendChild(cell);
+    });
+  });
+}
+
+function selectSlot(el, day, time) {
+  document.querySelectorAll('.cal-slot.selected').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.time = time;
+  state.day  = day;
+  const btn  = document.getElementById('confirmBtn');
+  btn.style.opacity       = '1';
+  btn.style.pointerEvents = 'all';
+  btn.nextElementSibling.style.display = 'none';
+}
+
+buildCalendar();
+
+/* ── modal ── */
+function openModal() {
+  document.getElementById('mSvc').textContent    = state.svc    || '—';
+  document.getElementById('mBarber').textContent = state.barber || '—';
+  document.getElementById('mTime').textContent   = state.day && state.time
+    ? `${state.day} at ${state.time}` : '—';
+  document.getElementById('confirmModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('confirmModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('confirmModal')) closeModal();
+});
+</script>
+</body>
+</html>
